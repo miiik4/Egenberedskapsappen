@@ -3,24 +3,39 @@
 <head>
 <meta charset="utf-8">
 <title>Feature graphic</title>
-<!-- Google Play's feature graphic, 1024×500. Open in a browser at that size and screenshot it, or render with
-     docs/marketing/render.mjs. Logo and font from docs/marketing. -->
+<!-- Google Play's feature graphic, 1024×500: logo and question on the left, the Oversikt screen on the right. Render:
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+         --allow-file-access-from-files --window-size=1024,500 --screenshot=docs/store/feature-graphic.png \
+         docs/store/feature-graphic.html
+     Logo and font from docs/marketing; the screen is the Play screenshot source skjermbilder/kilde/1-oversikt.png. -->
 <style>
   @font-face { font-family: "Archivo"; src: url("../marketing/fonts/archivo-bold-112.ttf"); font-weight: 700; }
   html, body { margin: 0; background: #0B2B4A; }
-  .g { width: 1024px; height: 500px; background: #0B2B4A; display: flex; flex-direction: column; align-items: center;
-       justify-content: center; gap: 36px; padding: 0 128px; box-sizing: border-box;
+  .g { position: relative; width: 1024px; height: 500px; overflow: hidden; background: #0B2B4A;
        font-family: "Archivo", "Helvetica Neue", Arial, sans-serif; }
-  .g img { height: 118px; }
-  /* Two lines with clear space on each side; Play crops the edges of the graphic in some placements. */
-  .g p { margin: 0; max-width: 640px; color: #DCEBFA; font-size: 32px; line-height: 1.25; font-weight: 700;
-         letter-spacing: -0.3px; text-align: center; text-wrap: balance; }
+  /* Kept well inside the edges; Play crops the edges of the graphic in some placements. */
+  .text { position: absolute; left: 96px; top: 0; bottom: 0; width: 470px; display: flex; flex-direction: column;
+          justify-content: center; gap: 32px; }
+  .text img { height: 88px; margin-left: -5px; align-self: flex-start; }
+  .text p { margin: 0; color: #DCEBFA; font-size: 38px; line-height: 1.2; font-weight: 700; letter-spacing: -0.3px;
+            text-wrap: balance; }
+
+  /* The capture is 1080×1920 with navy padding: the screen is x 86–994, and the top 72 px are the status bar. */
+  .phone { --screen: 296px; --s: 0.326; /* 296 / 908 */ --bezel: 11px;
+           position: absolute; left: 632px; top: 52px; width: var(--screen); height: 500px;
+           border: var(--bezel) solid #0d1620; border-bottom: 0; border-radius: 44px 44px 0 0;
+           box-shadow: 0 0 0 1px #2b3a48, 0 -16px 60px -16px rgb(0 0 0 / 0.5); overflow: hidden; background: #F4F7FA; }
+  .phone img { display: block; width: calc(1080px * var(--s)); margin-left: calc(-86px * var(--s));
+               margin-top: calc(-72px * var(--s)); }
 </style>
 </head>
 <body>
 <div class="g">
-  <img src="../marketing/logo/logo-dark.png" alt="">
-  <p>Hvor lenge klarer husstanden seg uten strøm og vann?</p>
+  <div class="text">
+    <img src="../marketing/logo/logo-dark.png" alt="">
+    <p>Hvor lenge klarer husstanden seg uten strøm og vann?</p>
+  </div>
+  <figure class="phone" style="margin: 0"><img src="skjermbilder/kilde/1-oversikt.png" alt=""></figure>
 </div>
 </body>
 </html>
