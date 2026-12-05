@@ -20,13 +20,15 @@
   .text p { margin: 0; color: #DCEBFA; font-size: 38px; line-height: 1.2; font-weight: 700; letter-spacing: -0.3px;
             text-wrap: balance; }
 
-  /* The capture is 1080×1920 with navy padding: the screen is x 86–994, and the top 72 px are the status bar. */
+  /* The capture is 1080×1920 with navy padding: the screen is x 86–994, and the top 72 px are the status bar. The status
+     bar is painted over in the app's background (#F4F7FA) rather than cut, so the app doesn't sit where the phone's
+     own status bar would be. */
   .phone { --screen: 296px; --s: 0.326; /* 296 / 908 */ --bezel: 11px;
            position: absolute; left: 632px; top: 52px; width: var(--screen); height: 500px;
            border: var(--bezel) solid #0d1620; border-bottom: 0; border-radius: 44px 44px 0 0;
            box-shadow: 0 0 0 1px #2b3a48, 0 -16px 60px -16px rgb(0 0 0 / 0.5); overflow: hidden; background: #F4F7FA; }
-  .phone img { display: block; width: calc(1080px * var(--s)); margin-left: calc(-86px * var(--s));
-               margin-top: calc(-72px * var(--s)); }
+  .phone img { display: block; width: calc(1080px * var(--s)); margin-left: calc(-86px * var(--s)); }
+  .phone::after { content: ""; position: absolute; inset: 0 0 auto; height: calc(72px * var(--s)); background: #F4F7FA; }
 </style>
 </head>
 <body>
