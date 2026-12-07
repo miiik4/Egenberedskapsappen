@@ -6,11 +6,12 @@ import {
   WATER_LITRES_PER_PERSON_PER_DAY,
 } from '@egenberedskap/core';
 
-import { describe, START, toItems } from './calculator';
+import { describe, LITRES_STEP, sliderMax, START, toItems } from './calculator';
 
 // Rendered once here, so the numbers are there before the script runs.
 const coverage = computeCoverage(START.members, toItems(START), '2026-01-01');
 const text = describe(coverage);
+const max = sliderMax(coverage);
 
 const PEOPLE = [
   { key: 'adults', label: 'Voksne', min: 1 },
@@ -53,7 +54,7 @@ const PEOPLE = [
           <span>Vann på kanner</span>
           <output data-show="litres">{START.litres} liter</output>
         </span>
-        <input type="range" name="litres" min="0" max="120" step="5" value={START.litres} />
+        <input type="range" name="litres" min="0" max={max.litres} step={LITRES_STEP} value={START.litres} />
         <span class="hint">Minst {WATER_LITRES_PER_PERSON_PER_DAY} liter per person per døgn</span>
       </label>
       <label class="slider">
@@ -61,7 +62,7 @@ const PEOPLE = [
           <span>Måltider i hermetikk, knekkebrød og tørrmat</span>
           <output data-show="meals">{START.meals} måltider</output>
         </span>
-        <input type="range" name="meals" min="0" max="120" step="1" value={START.meals} />
+        <input type="range" name="meals" min="0" max={max.meals} step="1" value={START.meals} />
         <span class="hint">{MEALS_PER_PERSON_PER_DAY} måltider per person per døgn</span>
       </label>
       <label class="check">
@@ -101,16 +102,25 @@ const PEOPLE = [
 <script>
   import { computeCoverage } from '@egenberedskap/core';
 
-  import { describe, START, toItems, type CalcState } from './calculator';
+  import { describe, sliderMax, START, toItems, type CalcState } from './calculator';
 
   const root = document.querySelector<HTMLElement>('[data-calc]');
   if (root) {
     const state: CalcState = structuredClone(START);
     const form = root.querySelector('form')!;
     const out = (name: string) => root.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
+    const SLIDERS = ['litres', 'meals'] as const;
 
-    const render = () => {
+    const render = (membersChanged = false) => {
       const coverage = computeCoverage(state.members, toItems(state), new Date().toISOString().slice(0, 10));
+      if (membersChanged) {
+        const max = sliderMax(coverage);
+        for (const name of SLIDERS) {
+          // Never below what's entered: a smaller household shouldn't change what they said they have.
+          // Only here, not while dragging, or the end of the track would move under the thumb.
+          form.querySelector<HTMLInputElement>(`[name="${name}"]`)!.max = String(Math.max(max[name], state[name]));
+        }
+      }
       const text = describe(coverage);
       out('days').textContent = String(text.days);
       out('limiter').textContent = text.limiter;
@@ -136,7 +146,7 @@ const PEOPLE = [
       if (!button) return;
       const key = button.dataset.step as keyof CalcState['members'];
       state.members[key] = Math.min(9, Math.max(Number(button.dataset.min ?? 0), state.members[key] + Number(button.dataset.by)));
-      render();
+      render(true);
     });
 
     // Here rather than an inline onsubmit, which the Content-Security-Policy in firebase.json would block.

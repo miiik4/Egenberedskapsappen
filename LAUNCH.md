@@ -308,6 +308,9 @@ Checked in the iOS simulator on the test household: Oversikt, Lager, the check's
 - [x] When the Kvartalssjekk section is replaced, also replace the hero alt text and `oversikt.webp` (2026-10-10:
       the eight 1.0 screenshots are now from the app in the simulator, demo household from `lib/demo-data.ts`; the
       three Egenberedskap+ ones are still design renders)
+- [x] The calculator's sliders stopped at 120 litres and 120 meals, which is short of a week for six people or more.
+      They now end at what the household uses in `SCALE_MAX_DAYS`, and never below what's already entered
+      (2026-12-07; seen in the local preview with seven people and a dog; not deployed)
 - [ ] Logo and three launch posters (A3 PDF, 4:5 feed and story PNGs) drafted in `docs/marketing/` (2026-10-11);
       not reviewed by a person yet. Check the release line and URL before anything is printed or posted
 - [x] Deploy to the prod hosting site with the real domain; indexing on only there (2026-10-18, Mikkel's go: `firebase
