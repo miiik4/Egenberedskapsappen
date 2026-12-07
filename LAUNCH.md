@@ -310,7 +310,9 @@ Checked in the iOS simulator on the test household: Oversikt, Lager, the check's
       three Egenberedskap+ ones are still design renders)
 - [x] The calculator's sliders stopped at 120 litres and 120 meals, which is short of a week for six people or more.
       They now end at what the household uses in `SCALE_MAX_DAYS`, and never below what's already entered
-      (2026-12-07; seen in the local preview with seven people and a dog; not deployed)
+      (2026-12-07; seen in the local preview with seven people and a dog. Deployed to prod hosting the same day on
+      Mikkel's go, and seen live on egenberedskapsappen.no: the same household reaches 7 døgn with 160 litres and
+      150 meals)
 - [ ] Logo and three launch posters (A3 PDF, 4:5 feed and story PNGs) drafted in `docs/marketing/` (2026-10-11);
       not reviewed by a person yet. Check the release line and URL before anything is printed or posted
 - [x] Deploy to the prod hosting site with the real domain; indexing on only there (2026-10-18, Mikkel's go: `firebase
