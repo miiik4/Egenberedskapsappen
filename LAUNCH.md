@@ -670,31 +670,33 @@ Downloads from App Store and Google Play combined, on a page only Tarjei can ope
 link and a hosting site of its own, apart from the public websites (2026-12-09). Only daily totals per store are
 stored; nothing about users.
 
-- [ ] *(in code; tests, typecheck and lint pass. Not deployed, not seen with real data)* `syncDownloads`
+- [ ] *(deployed 2026-12-09. First run in prod saved App Store for 50 days, 265 first-time downloads in all. Google
+      Play was refused (403 on the bucket): Play Console passes a new user's access on to the bucket within about a
+      day, so check the run on 2026-12-10 at 10:00 (logs of `syncdownloads` in europe-west1). A store that fails no
+      longer stops the other's figures from being saved)* `syncDownloads`
       (`functions/src/downloads/`) runs every morning: App Store Connect's daily sales reports (first-time
       downloads, product types 1…) and Play's monthly install reports from its Cloud Storage bucket («Daily User
       Installs»). It writes `downloads/{YYYY-MM-DD}` with `appStore` and `googlePlay`. A store without settings is
       skipped, so the test project runs without them
-- [ ] *(in code, not deployed. Seen by Claude 2026-12-09 in the browser with made-up figures (`npm --workspace
+- [ ] *(deployed 2026-12-09. Seen by Claude 2026-12-09 in the browser with made-up figures (`npm --workspace
       dashboard run dev`, then `/?demo`, which only works in development), light and dark, tooltip and ranges; sign-in
       not tried, as it needs the hosted site)* `apps/dashboard`, hosting target `dashboard`: sign in by email link, then a total,
       one figure per store, a chart per day and a table. Firestore rules let only users with the custom claim
       `downloadsDashboard` read `downloads`; anyone else who signs in sees «Ingen tilgang»
-- [ ] **(Mikkel)** Create the hosting site (e.g. `firebase hosting:sites:create egenberedskapsappen-tall --project
-      prod`) and put its id in `.firebaserc` under `targets.egenberedskapsappen.hosting.dashboard`
-- [ ] **(Mikkel)** Register a web app in the prod Firebase project (the page reads its settings from
-      `/__/firebase/init.json`), turn on Email/Password with «Email link» in Authentication, and add the site's
-      domain under Authentication → Settings → Authorized domains
-- [ ] **(Mikkel)** App Store Connect → Users and Access → Integrations: an API key with the Sales role (or
-      Finance). Put it in the secret `APP_STORE_CONNECT_KEY` as JSON `{"issuerId","keyId","privateKey",
-      "vendorNumber"}` in prod, and `{}` in the test project (`firebase functions:secrets:set`). The functions
-      can't be deployed before the secret exists in a project
-- [ ] **(Mikkel)** Play Console → Users and permissions: invite the functions' service account
-      (`374868390030-compute@developer.gserviceaccount.com`, check in Cloud Run) with «View app information and
-      download bulk reports». Put the bucket from Download reports → «Copy Cloud Storage URI» in
-      `functions/.env.egenberedskapsappen` as `PLAY_REPORTS_BUCKET=pubsite_prod_…`
-- [ ] **(Mikkel)** Deploy rules, functions and the site, then give Tarjei access:
-      `node functions/scripts/grant-dashboard.mjs egenberedskapsappen <his email>`
+- [x] Hosting site `egenberedskapsappen-tall` (prod, https://egenberedskapsappen-tall.web.app) and
+      `egenberedskapsappen-tall-test`, in `.firebaserc` (Claude, 2026-12-09, on Mikkel's word)
+- [x] Web app «Nedlastinger (dashboard)» registered in prod; Email/Password on with password not required (email
+      link); `egenberedskapsappen-tall.web.app` added to Authorized domains (Claude, 2026-12-09)
+- [x] App Store Connect: API access accepted for the team, team key «Nedlastinger dashboard» (Key ID 48P8U4GKG4,
+      role Sales and Reports, vendor 95075278). In the secret `APP_STORE_CONNECT_KEY` in prod (version 1), `{}` in
+      test. Tried locally: daily reports come back (e.g. 4 first-time downloads on 2026-12-08) (Claude, 2026-12-09)
+- [x] Play Console: `374868390030-compute@developer.gserviceaccount.com` invited with «Se appinformasjon og last ned
+      masserapporter (skrivebeskyttet)», shown as active. Bucket `pubsite_prod_5393796159488341240` in
+      `functions/.env.prod`. The parser read the real October–December files (412 user installs) (Claude, 2026-12-09)
+- [x] Deployed to prod 2026-12-09 on Mikkel's word: Firestore rules (live rules diffed first; only the new block
+      differed), `syncDownloads` (europe-west1) and the dashboard site
+- [x] Access granted to `tarjei@talleivsen.no` and `mkl96@icloud.com` (accounts created with the
+      `downloadsDashboard` claim, 2026-12-09)
 - [ ] **(Tarjei)** Signs in and checks the figures against App Store Connect and Play Console
 
 ## After launch (1.1 and later, only when users ask)

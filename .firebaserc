@@ -8,13 +8,15 @@
     "egenberedskapsappen": {
       "hosting": {
         "app": ["egenberedskapsappen"],
-        "firma": ["holmtall"]
+        "firma": ["holmtall"],
+        "dashboard": ["egenberedskapsappen-tall"]
       }
     },
     "egenberedskapsappen-test": {
       "hosting": {
         "app": ["egenberedskapsappen-test"],
-        "firma": ["holmtall-test"]
+        "firma": ["holmtall-test"],
+        "dashboard": ["egenberedskapsappen-tall-test"]
       }
     }
   }
