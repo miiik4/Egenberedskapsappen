@@ -664,6 +664,39 @@ public: anyone can read published documents, never drafts).
       beredskapen hjemme. Kanskje noe for deg?», and the footer «Kjenner du noen som bør ha et lager hjemme? Send
       dem lenken til appen.»
 
+## 13. Download dashboard for Tarjei (Mikkel asked for it 2026-12-09)
+
+Downloads from App Store and Google Play combined, on a page only Tarjei can open. Mikkel chose sign-in by email
+link and a hosting site of its own, apart from the public websites (2026-12-09). Only daily totals per store are
+stored; nothing about users.
+
+- [ ] *(in code; tests, typecheck and lint pass. Not deployed, not seen with real data)* `syncDownloads`
+      (`functions/src/downloads/`) runs every morning: App Store Connect's daily sales reports (first-time
+      downloads, product types 1…) and Play's monthly install reports from its Cloud Storage bucket («Daily User
+      Installs»). It writes `downloads/{YYYY-MM-DD}` with `appStore` and `googlePlay`. A store without settings is
+      skipped, so the test project runs without them
+- [ ] *(in code, not deployed. Seen by Claude 2026-12-09 in the browser with made-up figures (`npm --workspace
+      dashboard run dev`, then `/?demo`, which only works in development), light and dark, tooltip and ranges; sign-in
+      not tried, as it needs the hosted site)* `apps/dashboard`, hosting target `dashboard`: sign in by email link, then a total,
+      one figure per store, a chart per day and a table. Firestore rules let only users with the custom claim
+      `downloadsDashboard` read `downloads`; anyone else who signs in sees «Ingen tilgang»
+- [ ] **(Mikkel)** Create the hosting site (e.g. `firebase hosting:sites:create egenberedskapsappen-tall --project
+      prod`) and put its id in `.firebaserc` under `targets.egenberedskapsappen.hosting.dashboard`
+- [ ] **(Mikkel)** Register a web app in the prod Firebase project (the page reads its settings from
+      `/__/firebase/init.json`), turn on Email/Password with «Email link» in Authentication, and add the site's
+      domain under Authentication → Settings → Authorized domains
+- [ ] **(Mikkel)** App Store Connect → Users and Access → Integrations: an API key with the Sales role (or
+      Finance). Put it in the secret `APP_STORE_CONNECT_KEY` as JSON `{"issuerId","keyId","privateKey",
+      "vendorNumber"}` in prod, and `{}` in the test project (`firebase functions:secrets:set`). The functions
+      can't be deployed before the secret exists in a project
+- [ ] **(Mikkel)** Play Console → Users and permissions: invite the functions' service account
+      (`374868390030-compute@developer.gserviceaccount.com`, check in Cloud Run) with «View app information and
+      download bulk reports». Put the bucket from Download reports → «Copy Cloud Storage URI» in
+      `functions/.env.egenberedskapsappen` as `PLAY_REPORTS_BUCKET=pubsite_prod_…`
+- [ ] **(Mikkel)** Deploy rules, functions and the site, then give Tarjei access:
+      `node functions/scripts/grant-dashboard.mjs egenberedskapsappen <his email>`
+- [ ] **(Tarjei)** Signs in and checks the figures against App Store Connect and Play Console
+
 ## After launch (1.1 and later, only when users ask)
 
 - Buying Egenberedskap+ in the app (subscription, 29 kr/mnd; consider a yearly price and the store's 15–30 %).

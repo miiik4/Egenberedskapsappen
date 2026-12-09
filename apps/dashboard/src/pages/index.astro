@@ -1,0 +1,192 @@
+---
+// One page, four states: sign in, link sent, no access, the figures. src/dashboard.ts switches
+// between them. Nothing is rendered with data at build time: the figures come from Firestore
+// after sign-in, and the rules let only users with the downloadsDashboard claim read them.
+---
+
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Nedlastinger · Egenberedskapsappen</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <h1>Nedlastinger</h1>
+        <button id="sign-out" class="link" type="button" hidden>Logg ut</button>
+      </header>
+
+      <p id="loading" class="muted">Laster …</p>
+
+      <section id="sign-in" hidden>
+        <p>Skriv inn e-postadressen din, så sender vi deg en lenke for å logge inn.</p>
+        <form id="sign-in-form">
+          <label for="email">E-post</label>
+          <div class="row">
+            <input id="email" type="email" autocomplete="email" required />
+            <button type="submit">Send lenke</button>
+          </div>
+        </form>
+        <p id="sign-in-error" class="error" role="alert" hidden></p>
+      </section>
+
+      <section id="sent" hidden>
+        <p>Vi har sendt en lenke til <strong id="sent-to"></strong>. Åpne den på denne enheten for å logge inn.</p>
+      </section>
+
+      <section id="denied" hidden>
+        <p>Du er logget inn som <strong id="denied-as"></strong>, men har ikke tilgang til disse tallene.</p>
+      </section>
+
+      <section id="dashboard" hidden>
+        <div class="hero">
+          <p class="label">Nedlastinger totalt</p>
+          <p id="total" class="hero-number">–</p>
+          <p id="since" class="muted"></p>
+        </div>
+
+        <div class="tiles">
+          <div class="tile">
+            <p class="label"><span class="swatch app-store"></span>App Store</p>
+            <p id="total-app-store" class="tile-number">–</p>
+          </div>
+          <div class="tile">
+            <p class="label"><span class="swatch google-play"></span>Google Play</p>
+            <p id="total-google-play" class="tile-number">–</p>
+          </div>
+          <div class="tile">
+            <p class="label">Siste 7 dager</p>
+            <p id="last-7" class="tile-number">–</p>
+            <p id="last-7-change" class="muted small"></p>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <h2>Per dag</h2>
+            <div class="range" role="group" aria-label="Periode">
+              <button type="button" data-range="30" aria-pressed="true">30 dager</button>
+              <button type="button" data-range="90" aria-pressed="false">90 dager</button>
+              <button type="button" data-range="all" aria-pressed="false">Alt</button>
+            </div>
+          </div>
+          <ul class="legend">
+            <li><span class="swatch app-store"></span>App Store</li>
+            <li><span class="swatch google-play"></span>Google Play</li>
+          </ul>
+          <div id="chart" class="chart"></div>
+          <div id="tooltip" class="tooltip" role="status" hidden></div>
+        </div>
+
+        <details class="table-view">
+          <summary>Vis som tabell</summary>
+          <table>
+            <thead>
+              <tr><th scope="col">Dag</th><th scope="col">App Store</th><th scope="col">Google Play</th><th scope="col">Totalt</th></tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </details>
+
+        <p class="muted small">
+          App Store: første nedlastinger (ikke oppdateringer eller nye nedlastinger av samme konto). Google Play: brukere
+          som installerer appen for første gang. Oppdateres hver morgen; de siste dagene kan endre seg litt etter hvert som
+          butikkene oppdaterer tallene. <span id="updated"></span>
+        </p>
+      </section>
+    </main>
+
+    <script>
+      import '../dashboard.ts';
+    </script>
+
+    <style is:global>
+      :root {
+        --page: #f4f7fa;
+        --surface: #ffffff;
+        --label: #0b2b4a;
+        --body: #33506a;
+        --secondary: #5b7285;
+        --separator: #e3eaf1;
+        --grid: #e3eaf1;
+        --accent: #0e5fc0;
+        --error: #b3261e;
+        --app-store: #257de0;
+        --google-play: #f47230;
+        color-scheme: light;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #08131f;
+          --surface: #102236;
+          --label: #eaf2fa;
+          --body: #c3d3e3;
+          --secondary: #9db2c6;
+          --separator: #1d3550;
+          --grid: #1d3550;
+          --accent: #4c9af5;
+          --error: #f2b8b5;
+          --app-store: #338ced;
+          --google-play: #e76624;
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--page); color: var(--body); line-height: 1.5; }
+      main { max-width: 880px; margin: 0 auto; padding: clamp(16px, 4vw, 40px); }
+      [hidden] { display: none !important; }
+      h1, h2 { color: var(--label); margin: 0; }
+      h1 { font-size: 1.6rem; }
+      h2 { font-size: 1.05rem; }
+      .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 24px; }
+      .muted { color: var(--secondary); }
+      .small { font-size: 0.875rem; }
+      .error { color: var(--error); }
+      label { display: block; font-weight: 600; color: var(--label); margin-bottom: 6px; }
+      .row { display: flex; gap: 8px; flex-wrap: wrap; }
+      input { flex: 1 1 240px; font: inherit; padding: 10px 12px; border: 1px solid var(--separator); border-radius: 8px; background: var(--surface); color: var(--label); }
+      button { font: inherit; cursor: pointer; }
+      button[type='submit'] { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
+      .link { background: none; border: 0; color: var(--accent); padding: 0; }
+      .label { margin: 0; color: var(--secondary); font-size: 0.9rem; display: flex; align-items: center; gap: 6px; }
+      .hero { margin-bottom: 20px; }
+      .hero-number { margin: 0; font-size: clamp(2.6rem, 8vw, 3.6rem); font-weight: 700; color: var(--label); font-variant-numeric: tabular-nums; line-height: 1.1; }
+      .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+      .tile, .chart-card { background: var(--surface); border: 1px solid var(--separator); border-radius: 12px; padding: 16px; }
+      .tile-number { margin: 4px 0 0; font-size: 1.8rem; font-weight: 700; color: var(--label); font-variant-numeric: tabular-nums; }
+      .tile .small { margin: 2px 0 0; }
+      .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+      .swatch.app-store { background: var(--app-store); }
+      .swatch.google-play { background: var(--google-play); }
+      .chart-card { position: relative; margin-bottom: 16px; }
+      .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .range { display: flex; border: 1px solid var(--separator); border-radius: 8px; overflow: hidden; }
+      .range button { border: 0; background: transparent; color: var(--body); padding: 6px 12px; font-size: 0.875rem; }
+      .range button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+      .legend { display: flex; gap: 16px; list-style: none; padding: 0; margin: 10px 0 4px; font-size: 0.875rem; color: var(--body); }
+      .legend li { display: flex; align-items: center; gap: 6px; }
+      .chart svg { display: block; width: 100%; height: auto; }
+      .chart text { fill: var(--secondary); font-size: 11px; font-variant-numeric: tabular-nums; }
+      .chart .grid { stroke: var(--grid); stroke-width: 1; }
+      .chart .baseline { stroke: var(--secondary); stroke-width: 1; }
+      .chart .app-store { fill: var(--app-store); }
+      .chart .google-play { fill: var(--google-play); }
+      .chart .hit { fill: transparent; }
+      .chart .hit:hover, .chart .hit.active { fill: var(--grid); fill-opacity: 0.5; }
+      .tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--separator); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; color: var(--body); box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); white-space: nowrap; }
+      .tooltip strong { color: var(--label); display: block; margin-bottom: 2px; }
+      .tooltip .line { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+      .table-view { margin-bottom: 16px; }
+      .table-view summary { cursor: pointer; color: var(--accent); }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+      th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--separator); }
+      th:first-child, td:first-child { text-align: left; }
+      th { color: var(--label); font-weight: 600; }
+    </style>
+  </body>
+</html>

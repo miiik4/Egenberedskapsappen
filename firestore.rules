@@ -52,6 +52,13 @@ service cloud.firestore {
       allow create, update: if false;
     }
 
+    // Daily download totals per store, written by syncDownloads. Only the dashboard's users may
+    // read them: they get the custom claim from functions/scripts/grant-dashboard.mjs.
+    match /downloads/{day} {
+      allow read: if request.auth != null && request.auth.token.downloadsDashboard == true;
+      allow write: if false;
+    }
+
     function validRecord(recordId) {
       let r = request.resource.data;
       return r.keys().hasOnly(['type', 'id', 'data', 'deleted', 'updatedAt', 'serverUpdatedAt'])

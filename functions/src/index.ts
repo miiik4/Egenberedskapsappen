@@ -8,6 +8,7 @@ import { deleteVaultAnalyses } from './analysis/jobs.js';
 import { db, HEX_64, PROTECTED, requireString, requireUser, type Vault } from './shared.js';
 
 export { onAnalysisDeleted, onAnalysisQueued, startAnalysis, submitAnalysis, sweepAnalyses } from './analysis/jobs.js';
+export { syncDownloads } from './downloads/sync.js';
 
 /**
  * Backups are end-to-end encrypted and have no accounts: a vault is found by an id derived
