@@ -213,17 +213,18 @@ function drawChart() {
     const hit = el('rect', { class: 'hit', x: pad.left + i * slot, y: pad.top, width: slot, height: plotH }, svg);
 
     // App Store at the bottom, Google Play on top, 2 px of surface between them.
+    // The bars ignore the pointer so hovering them reaches the hit area beneath.
     const base = y(0);
     const aH = base - y(d.appStore);
     const gH = base - y(d.googlePlay);
     const segGap = aH > 0 && gH > 0 ? 2 : 0;
     if (aH > 0) {
-      if (gH > 0) el('rect', { class: 'app-store', x, y: base - aH, width: barW, height: aH }, svg);
-      else el('path', { class: 'app-store', d: roundedTop(x, base - aH, barW, aH, 4) }, svg);
+      if (gH > 0) el('rect', { class: 'app-store', 'pointer-events': 'none', x, y: base - aH, width: barW, height: aH }, svg);
+      else el('path', { class: 'app-store', 'pointer-events': 'none', d: roundedTop(x, base - aH, barW, aH, 4) }, svg);
     }
     if (gH > 0) {
       const h = Math.max(1, gH - segGap);
-      el('path', { class: 'google-play', d: roundedTop(x, base - aH - segGap - h, barW, h, 4) }, svg);
+      el('path', { class: 'google-play', 'pointer-events': 'none', d: roundedTop(x, base - aH - segGap - h, barW, h, 4) }, svg);
     }
 
     const showTip = () => {
