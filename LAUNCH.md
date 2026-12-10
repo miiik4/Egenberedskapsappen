@@ -672,8 +672,10 @@ stored; nothing about users.
 
 - [ ] *(deployed 2026-12-09. First run in prod saved App Store for 50 days, 265 first-time downloads in all. Google
       Play was refused (403 on the bucket): Play Console passes a new user's access on to the bucket within about a
-      day, so check the run on 2026-12-10 at 10:00 (logs of `syncdownloads` in europe-west1). A store that fails no
-      longer stops the other's figures from being saved)* `syncDownloads`
+      day. Still 403 on 2026-12-10 at 10:00 and at 11:39, though the account-level permission shows as active in Play
+      Console, so Claude wrote Play's figures for 2026-10-21 to 2026-12-05 (412 user installs) into `downloads`
+      from Mikkel's own login the same day. Check the run on 2026-12-11; Play's reports trail by about four days.
+      A store that fails no longer stops the other's figures from being saved)* `syncDownloads`
       (`functions/src/downloads/`) runs every morning: App Store Connect's daily sales reports (first-time
       downloads, product types 1…) and Play's monthly install reports from its Cloud Storage bucket («Daily User
       Installs»). It writes `downloads/{YYYY-MM-DD}` with `appStore` and `googlePlay`. A store without settings is
