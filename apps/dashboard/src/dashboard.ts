@@ -34,11 +34,14 @@ function show(state: (typeof STATES)[number]) {
 
 let days: Day[] = [];
 let range: Range = '30';
+/** The last day each store has reported. Play's reports trail by several days, so its total is older than Apple's. */
+let through: { appStore?: string; googlePlay?: string } = {};
 
 async function start() {
   // Development only: `npm run dev` and ?demo shows made-up figures without signing in.
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('demo')) {
     days = demoDays();
+    through = { appStore: days.at(-1)?.day, googlePlay: days.at(-5)?.day };
     showDashboard(new Date());
     return;
   }
@@ -103,6 +106,8 @@ async function load(user: User, db: ReturnType<typeof getFirestore>) {
       const data = doc.data() as { appStore?: number; googlePlay?: number; updatedAt?: Timestamp };
       const at = data.updatedAt?.toDate();
       if (at && (!updated || at > updated)) updated = at;
+      if (data.appStore !== undefined && doc.id > (through.appStore ?? '')) through.appStore = doc.id;
+      if (data.googlePlay !== undefined && doc.id > (through.googlePlay ?? '')) through.googlePlay = doc.id;
       return { day: doc.id, appStore: data.appStore ?? 0, googlePlay: data.googlePlay ?? 0 };
     })
     .sort((a, b) => a.day.localeCompare(b.day));
@@ -115,6 +120,9 @@ function showDashboard(updated: Date | null) {
   $('total').textContent = number.format(sum(days, total));
   $('total-app-store').textContent = number.format(sum(days, (d) => d.appStore));
   $('total-google-play').textContent = number.format(sum(days, (d) => d.googlePlay));
+  for (const [id, day] of [['through-app-store', through.appStore], ['through-google-play', through.googlePlay]] as const) {
+    $(id).textContent = day ? `Til og med ${shortDate.format(new Date(`${day}T00:00:00Z`))}` : 'Ingen tall ennå';
+  }
   const first = days.find((d) => total(d) > 0);
   $('since').textContent = first ? `Siden ${longDate.format(new Date(`${first.day}T00:00:00Z`))}` : 'Ingen nedlastinger ennå';
 
