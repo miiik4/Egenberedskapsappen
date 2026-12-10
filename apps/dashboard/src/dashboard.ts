@@ -42,6 +42,7 @@ async function start() {
   if (import.meta.env.DEV && new URLSearchParams(location.search).has('demo')) {
     days = demoDays();
     through = { appStore: days.at(-1)?.day, googlePlay: days.at(-5)?.day };
+    days = days.map((d) => (d.day > (through.googlePlay ?? '') ? { ...d, googlePlay: 0 } : d));
     showDashboard(new Date());
     return;
   }
@@ -114,6 +115,9 @@ async function load(user: User, db: ReturnType<typeof getFirestore>) {
   showDashboard(updated);
 }
 
+/** True for a day the store hasn't reported yet, as opposed to a day with no downloads. */
+const pending = (store: 'appStore' | 'googlePlay', day: string) => day > (through[store] ?? '');
+
 function showDashboard(updated: Date | null) {
   const sum = (list: Day[], pick: (d: Day) => number) => list.reduce((n, d) => n + pick(d), 0);
   const total = (d: Day) => d.appStore + d.googlePlay;
@@ -121,7 +125,13 @@ function showDashboard(updated: Date | null) {
   $('total-app-store').textContent = number.format(sum(days, (d) => d.appStore));
   $('total-google-play').textContent = number.format(sum(days, (d) => d.googlePlay));
   for (const [id, day] of [['through-app-store', through.appStore], ['through-google-play', through.googlePlay]] as const) {
-    $(id).textContent = day ? `Til og med ${shortDate.format(new Date(`${day}T00:00:00Z`))}` : 'Ingen tall ennå';
+    const line = $(id);
+    line.replaceChildren(day ? 'Tall til og med ' : 'Ingen tall ennå');
+    if (day) {
+      const date = document.createElement('strong');
+      date.textContent = shortDate.format(new Date(`${day}T00:00:00Z`));
+      line.append(date);
+    }
   }
   const first = days.find((d) => total(d) > 0);
   $('since').textContent = first ? `Siden ${longDate.format(new Date(`${first.day}T00:00:00Z`))}` : 'Ingen nedlastinger ennå';
@@ -137,7 +147,12 @@ function showDashboard(updated: Date | null) {
   body.replaceChildren(
     ...[...days].reverse().map((d) => {
       const tr = document.createElement('tr');
-      for (const text of [shortDate.format(new Date(`${d.day}T00:00:00Z`)), d.appStore, d.googlePlay, total(d)]) {
+      for (const text of [
+        shortDate.format(new Date(`${d.day}T00:00:00Z`)),
+        pending('appStore', d.day) ? '–' : d.appStore,
+        pending('googlePlay', d.day) ? '–' : d.googlePlay,
+        total(d),
+      ]) {
         const td = document.createElement('td');
         td.textContent = typeof text === 'number' ? number.format(text) : text;
         tr.append(td);
@@ -208,6 +223,17 @@ function drawChart() {
     label.textContent = number.format(v);
   }
 
+  // Days at the end that Google Play hasn't reported yet (its reports trail by several days) get a band, so
+  // the shorter bars there don't read as a drop.
+  const firstPending = through.googlePlay ? shown.findIndex((d) => pending('googlePlay', d.day)) : -1;
+  if (firstPending >= 0) {
+    const x = pad.left + firstPending * slot;
+    el('rect', { class: 'pending', x, y: pad.top, width: width - pad.right - x, height: plotH }, svg);
+    el('line', { class: 'pending-edge', x1: x, x2: x, y1: pad.top, y2: pad.top + plotH }, svg);
+    const label = el('text', { class: 'pending-label', x: x - 6, y: pad.top + 11, 'text-anchor': 'end' }, svg);
+    label.textContent = `Google Play til og med ${shortDate.format(new Date(`${through.googlePlay}T00:00:00Z`))}`;
+  }
+
   // A few dates along the bottom: first, last and evenly between.
   const ticks = Math.min(shown.length, 6);
   const tickIndexes = new Set(Array.from({ length: ticks }, (_, i) => Math.round((i * (shown.length - 1)) / Math.max(1, ticks - 1))));
@@ -242,8 +268,8 @@ function drawChart() {
       title.textContent = longDate.format(new Date(`${d.day}T00:00:00Z`));
       tooltip.append(title);
       for (const [cls, name, value] of [
-        ['app-store', 'App Store', d.appStore],
-        ['google-play', 'Google Play', d.googlePlay],
+        ['app-store', 'App Store', pending('appStore', d.day) ? null : d.appStore],
+        ['google-play', 'Google Play', pending('googlePlay', d.day) ? null : d.googlePlay],
         ['', 'Totalt', d.appStore + d.googlePlay],
       ] as const) {
         const line = document.createElement('span');
@@ -253,7 +279,7 @@ function drawChart() {
           swatch.className = `swatch ${cls}`;
           line.append(swatch);
         }
-        line.append(`${name}: ${number.format(value)}`);
+        line.append(`${name}: ${value === null ? 'venter på tall' : number.format(value)}`);
         tooltip.append(line);
       }
       tooltip.hidden = false;

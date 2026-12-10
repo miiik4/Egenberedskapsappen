@@ -162,6 +162,7 @@
       .tile, .chart-card { background: var(--surface); border: 1px solid var(--separator); border-radius: 12px; padding: 16px; }
       .tile-number { margin: 4px 0 0; font-size: 1.8rem; font-weight: 700; color: var(--label); font-variant-numeric: tabular-nums; }
       .tile .small { margin: 2px 0 0; }
+      .tile .small strong { color: var(--label); background: var(--page); border: 1px solid var(--separator); border-radius: 6px; padding: 1px 6px; font-weight: 600; white-space: nowrap; }
       .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
       .swatch.app-store { background: var(--app-store); }
       .swatch.google-play { background: var(--google-play); }
@@ -178,6 +179,9 @@
       .chart .baseline { stroke: var(--secondary); stroke-width: 1; }
       .chart .app-store { fill: var(--app-store); }
       .chart .google-play { fill: var(--google-play); }
+      .chart .pending { fill: var(--google-play); fill-opacity: 0.08; }
+      .chart .pending-edge { stroke: var(--google-play); stroke-width: 1; stroke-dasharray: 3 3; }
+      .chart .pending-label { fill: var(--label); }
       .chart .hit { fill: transparent; }
       .chart .hit:hover, .chart .hit.active { fill: var(--grid); fill-opacity: 0.5; }
       .tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--separator); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; color: var(--body); box-shadow: 0 4px 16px rgb(0 0 0 / 0.12); white-space: nowrap; }
